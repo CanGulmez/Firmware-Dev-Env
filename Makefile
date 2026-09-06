@@ -3,7 +3,7 @@
 # Toolchain definitions
 CC					:= arm-none-eabi-gcc
 OBJCOPY			:= arm-none-eabi-objcopy
-SIZE				:= arm-none-eabi-size
+SIZE				:= arm-none-eabi-size -G
 RM					:= rm
 FILE				:= file
 AR					:= ar rcs
@@ -15,7 +15,7 @@ DEVICE_VARIANT	:= STM32F446RETx
 
 # Compiler and linker flags
 CORTEX_FLAGS	:= -mthumb -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
-COMMON_FLAGS	:= -O0 -Wall -ffunction-sections -fdata-sections
+COMMON_FLAGS	:= -std=gnu2x -O0 -Wall -ffunction-sections -fdata-sections
 AS_FLAGS			:= -x assembler-with-cpp
 
 # Include paths
@@ -27,8 +27,8 @@ HAL_INC			:= ./drivers/STM32F4xx_HAL_Driver/Inc
 # Source and special files
 MAIN_SRC			:= $(wildcard ./src/*.c)
 HAL_SRC			:= $(wildcard ./drivers/STM32F4xx_HAL_Driver/Src/*.c)
-SYSTEM_SRC		:= ./drivers/CMSIS/Device/ST/STM32F4xx/Source/Templates/system_stm32f4xx.c
-STARTUP_CODE	:= ./drivers/CMSIS/Device/ST/STM32F4xx/Source/Templates/gcc/startup_stm32f446xx.S
+SYSTEM_SRC		:= ./drivers/system_stm32f4xx.c
+STARTUP_CODE	:= ./drivers/startup_stm32f446xx.S
 LINKER_SCRIPT	:= ./drivers/STM32F446RETX_FLASH.ld
 
 # Sorthand and build definititions
@@ -54,29 +54,29 @@ LIBRARY			:= ./lib/lib$(DEVICE_FAMILY).a
 .PHONY: lib bin
 
 lib:
-	@echo "Compiling the source files..."
+	@echo "--> Compiling the source files"
 	$(CC) $(AFLAGS) -c $(STARTUP_CODE)
 	$(CC) $(CFLAGS) -c $(DRIVER_SRCS)
 
-	@echo "\nArchiving the object files..."
+	@echo "\n--> Archiving the object files"
 	$(AR) $(LIBRARY) $(DRIVER_OBJS)
 
-	@echo "\nRemoving the object files..."
+	@echo "\n--> Removing the object files"
 	$(RM) $(DRIVER_OBJS)
 
 bin:
-	@echo "Compiling the source files..."
+	@echo "--> Compiling the source files"
 	$(CC) -g3 $(CFLAGS) -c $(MAIN_SRC)
 
-	@echo "\nLinking the object files..."
+	@echo "\n--> Linking the object files"
 	$(CC) $(LDFLAGS) $(MAIN_OBJS) -o $(FIRMWARE_ELF) -l$(DEVICE_FAMILY) -L./lib
 	$(OBJCOPY) -O binary $(FIRMWARE_ELF) $(FIRMWARE_BIN)
 
-	@echo "\nRemoving the object files..."
+	@echo "\n--> Removing the object files"
 	$(RM) $(MAIN_OBJS)
 
-	@echo "\nThe firmware section sizes:"
+	@echo "\n--> The firmware section sizes"
 	@$(SIZE) $(FIRMWARE_ELF)
 
-	@echo "\nThe firmware binary format:"
+	@echo "\n--> The firmware binary format"
 	@$(FILE) $(FIRMWARE_ELF)

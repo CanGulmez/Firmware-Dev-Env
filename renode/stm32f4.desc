@@ -1,0 +1,5 @@
+mach create
+machine LoadPlatformDescription @/home/can/MyDrive/programming/embedded/renode/stm32f4.repl
+sysbus LoadELF @/home/can/MyDrive/programming/embedded/bin/firmware.elf
+showAnalyzer sysbus.uart4
+start

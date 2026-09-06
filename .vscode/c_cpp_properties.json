@@ -11,12 +11,12 @@
                 "${workspaceFolder}/drivers/CMSIS/Device/ST/STM32F4xx/Include",
                 "${workspaceFolder}/drivers/STM32F4xx_HAL_Driver/Inc"
             ],
-            "defines": [
-                "STM32F4xx",
-                "STM32F446xx",
-                "USE_HAL_DRIVER",
-                "STM32F446RETx"
-            ]
+			"defines": [
+				"STM32F4xx",
+				"STM32F446xx",
+				"STM32F446RETx",
+				"USE_HAL_DRIVER"
+			]
         }
     ],
     "version": 4
