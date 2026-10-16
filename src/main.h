@@ -7,13 +7,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
+#include <unistd.h>
 #include <math.h>
 #include <ctype.h>
+#include <fcntl.h>
+#include <signal.h>
 
 #include "stm32f4xx_hal.h"
 
-/* Global and General Definitions */
+/* Global and general definitions */
 
 #define BUFFER_SIZE			64
 
@@ -25,12 +29,12 @@
 							 (status == HAL_TIMEOUT) ? "TIMEOUT" : \
 							 "UNDEFINED")
 
-/* Peripheral Handlers */
+/* Peripheral handlers */
 
 extern RCC_OscInitTypeDef iosc;
 extern RCC_ClkInitTypeDef iclk;
 extern GPIO_InitTypeDef igpio;
-extern UART_HandleTypeDef huart4;
+extern UART_HandleTypeDef husart2;
 
 /*****************************************************************************/
 /*****************************************************************************/
@@ -43,7 +47,7 @@ extern UART_HandleTypeDef huart4;
 	char buffer[BUFFER_SIZE];												\
 																			\
 	snprintf(buffer, BUFFER_SIZE, format "\r\n", ##__VA_ARGS__);			\
-	HAL_UART_Transmit(&huart4, (uint8_t*)buffer, strlen(buffer), 			\
+	HAL_UART_Transmit(&husart2, (uint8_t*)buffer, strlen(buffer), 			\
 		HAL_MAX_DELAY);														\
 }
 
@@ -56,21 +60,25 @@ extern UART_HandleTypeDef huart4;
 																			\
 	snprintf(buffer, BUFFER_SIZE, "*** " format 	" (STATUS = %s) "		\
 		"(%s::%d) ***\r\n", ##__VA_ARGS__, STATUS(status), _FILE, _LINE);	\
-	HAL_UART_Transmit(&huart4, (uint8_t*)buffer, strlen(buffer), 			\
+	HAL_UART_Transmit(&husart2, (uint8_t*)buffer, strlen(buffer), 			\
 		HAL_MAX_DELAY);														\
 }
 
 /*****************************************************************************/
 /*****************************************************************************/
 
-/* Function Prototypes */
+/* Function prototypes */
 
-extern int _read(int, char *, int);
-extern int _write(int, char *, int);
-extern int _lseek(int, int, int);
-extern int _close(int);
+int _fstat(int, struct stat *);
+int _read(int, char *, int);
+int _write(int, char *, int);
+int _lseek(int, int, int);
+int _close(int);
+pid_t _getpid(void);
+int _isatty(int);
+int _kill(pid_t, int);
 
-extern void configOscClk(void);
-extern void configDebugPort(void);
+void configOscClk(void);
+void configDebugPort(void);
 
-extern void SysTick_Handler(void);
+void SysTick_Handler(void);

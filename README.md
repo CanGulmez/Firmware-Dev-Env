@@ -14,7 +14,7 @@ $ git clone --recurse-submodules https://github.com/STMicroelectronics/STM32Cube
 Also to compile the firmware, you need the corresponding ARM toolchain:
 
 ```bash
-$ sudo apt install gcc-arm-none-eabi	/* NEVER use host's toolchain */
+$ sudo apt install gcc-arm-none-eabi gdb-multiarch /* NEVER use host's toolchain */
 ```
 
 After got the required libraries, put these under `./drivers` directory. Also

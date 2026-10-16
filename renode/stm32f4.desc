@@ -1,5 +1,6 @@
 mach create
-machine LoadPlatformDescription @/home/can/MyDrive/programming/embedded/renode/stm32f4.repl
-sysbus LoadELF @/home/can/MyDrive/programming/embedded/bin/firmware.elf
+machine LoadPlatformDescription @./renode/stm32f4.repl
+sysbus LoadELF @./bin/firmware.elf
 showAnalyzer sysbus.uart4
+machine StartGdbServer 3333
 start
