@@ -2,6 +2,13 @@
  * Main header of the firmware.
  */
 
+#ifndef MAIN_H
+#define MAIN_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Libraries */
 
 #include <stdio.h>
@@ -19,15 +26,12 @@
 
 /* Global and general definitions */
 
-#define BUFFER_SIZE			64
+#define BUF_SIZE		64
 
-#define _FILE				__FILE__
-#define _LINE				__LINE__
-
-#define STATUS(status) 		((status == HAL_ERROR) ? "ERROR" : \
-							 (status == HAL_BUSY) ? "BUSY" : \
-							 (status == HAL_TIMEOUT) ? "TIMEOUT" : \
-							 "UNDEFINED")
+#define STATUS(status)	((status == HAL_ERROR) ? "error" : \
+						 (status == HAL_BUSY) ? "busy" : \
+						 (status == HAL_TIMEOUT) ? "timeout" : \
+						  "undefined")
 
 /* Peripheral handlers */
 
@@ -36,36 +40,51 @@ extern RCC_ClkInitTypeDef iclk;
 extern GPIO_InitTypeDef igpio;
 extern UART_HandleTypeDef husart2;
 
-/*****************************************************************************/
-/*****************************************************************************/
+/* Printing/logging facility macro functions */
 
-/**
- * Transmit the logs from MCU to PC over serial UART line.
- */
-#define printLog(format, ...)												\
-{																			\
-	char buffer[BUFFER_SIZE];												\
-																			\
-	snprintf(buffer, BUFFER_SIZE, format "\r\n", ##__VA_ARGS__);			\
-	HAL_UART_Transmit(&husart2, (uint8_t*)buffer, strlen(buffer), 			\
-		HAL_MAX_DELAY);														\
+#define print(fmt, ...)															\
+{																				\
+	char buffer[BUF_SIZE];														\
+																				\
+	snprintf(buffer, BUF_SIZE, fmt , ##__VA_ARGS__);							\
+	HAL_UART_Transmit(&husart2, (uint8_t *)buffer, (uint16_t)strlen(buffer),	\
+		HAL_MAX_DELAY);															\
 }
 
-/**
- * Transmit the HAL error from MCU to PC over serial UART line.
- */
-#define printError(status, format, ...)										\
-{																			\
-	char buffer[BUFFER_SIZE];												\
-																			\
-	snprintf(buffer, BUFFER_SIZE, "*** " format 	" (STATUS = %s) "		\
-		"(%s::%d) ***\r\n", ##__VA_ARGS__, STATUS(status), _FILE, _LINE);	\
-	HAL_UART_Transmit(&husart2, (uint8_t*)buffer, strlen(buffer), 			\
-		HAL_MAX_DELAY);														\
+#define println(fmt, ...)														\
+{																				\
+	char buffer[BUF_SIZE];														\
+																				\
+	snprintf(buffer, BUF_SIZE, fmt "\r\n", ##__VA_ARGS__);						\
+	HAL_UART_Transmit(&husart2, (uint8_t *)buffer, (uint16_t)strlen(buffer),	\
+		HAL_MAX_DELAY);															\
 }
 
-/*****************************************************************************/
-/*****************************************************************************/
+#define panic(fmt, ...)															\
+{																				\
+	char buffer[BUF_SIZE];														\
+																				\
+	snprintf(buffer, BUF_SIZE, "*** " fmt " (%s::%d) ***\r\n", ##__VA_ARGS__,	\
+		__FILE__, __LINE__);													\
+	HAL_UART_Transmit(&husart2, (uint8_t *)buffer, (uint16_t)strlen(buffer),	\
+		HAL_MAX_DELAY);															\
+																				\
+	/* Don't let that the execution of flow continue... */						\
+	while (true) {}																\
+}
+
+#define panic_hal(status, fmt, ...)												\
+{																				\
+	char buffer[BUF_SIZE];														\
+																				\
+	snprintf(buffer, BUF_SIZE, "*** [status: %s] " fmt " (%s::%d) ***\r\n", 	\
+		STATUS(status), ##__VA_ARGS__, __FILE__, __LINE__);						\
+	HAL_UART_Transmit(&husart2, (uint8_t *)buffer, (uint16_t)strlen(buffer),	\
+		HAL_MAX_DELAY);															\
+																				\
+	/* Don't let that the execution of flow continue... */						\
+	while (true) {}																\
+}
 
 /* Function prototypes */
 
@@ -78,7 +97,11 @@ pid_t _getpid(void);
 int _isatty(int);
 int _kill(pid_t, int);
 
-void configOscClk(void);
-void configDebugPort(void);
+void config_osc_clk(void);
+void config_debug(void);
 
-void SysTick_Handler(void);
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* MAIN_H */

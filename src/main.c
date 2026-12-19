@@ -4,21 +4,21 @@
 
 #include "main.h"
 
-static int32_t i = 0;
-
 int main(void)
 {
+	int32_t i = 0;
+
 	HAL_Init();
 
-	configOscClk();
-	configDebugPort();
+	config_osc_clk();
+	config_debug();
 
-	printLog("\nThe firmware is running...");
-	printLog("System clock is set to %ld HZ.", SystemCoreClock);
-	
+	println("\nThe firmware is running...");
+	println("System clock is set to %ld MHz.", SystemCoreClock / 1000000);
+
 	while (1)
 	{
-		printLog("Hello from STM32! (#%ld)", i++);
+		println("Hello from STM32! (#%ld)", i++);
 		HAL_Delay(2000);
 	}
 

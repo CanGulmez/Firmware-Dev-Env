@@ -9,7 +9,7 @@ GPIO_InitTypeDef igpio		= {0};
 RCC_OscInitTypeDef iosc		= {0};
 RCC_ClkInitTypeDef iclk		= {0};
 
-void configOscClk(void)
+void config_osc_clk(void)
 {
 	iosc.OscillatorType = RCC_OSCILLATORTYPE_HSI;
 	iosc.HSIState = RCC_HSI_ON;
@@ -26,7 +26,7 @@ void configOscClk(void)
 	HAL_RCC_ClockConfig(&iclk, FLASH_LATENCY_0);
 }
 
-void configDebugPort(void)
+void config_debug(void)
 {
 	__HAL_RCC_GPIOA_CLK_ENABLE();
 	__HAL_RCC_USART2_CLK_ENABLE();
